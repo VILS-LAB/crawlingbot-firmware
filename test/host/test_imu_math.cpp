@@ -558,6 +558,7 @@ void testMagnetometerCalibration()
     check(sphereOk, "sphere fit on squashed cloud succeeds");
 
     const float sphereRms = ellipsoidRms;
+    check(sphereRms > 1.0f, "sphere stage tolerates distortion for ellipsoid refinement");
     const bool ellipsoidOk = imu::calibration::fitMagnetometerEllipsoid(
         squashed, count, ellipsoidOffset, ellipsoidMatrix, ellipsoidRadius, ellipsoidRms);
     check(ellipsoidOk, "ellipsoid fit succeeds");

@@ -186,7 +186,7 @@ bool lmSphereIteration(const float *samples, uint32_t count, MagFitState &state)
             const float residual = params[0] - sqrtf(dx * dx + dy * dy + dz * dz);
             sum += residual * residual;
         }
-        return sqrtf(sum) / static_cast<float>(count);
+        return sqrtf(sum / static_cast<float>(count));
     };
 
     const float cost1 = costOf(params1);
@@ -315,7 +315,7 @@ bool lmEllipsoidIteration(const float *samples, uint32_t count, MagFitState &sta
             const float residual = state.radius - scale.multiply(delta).norm();
             sum += residual * residual;
         }
-        return sqrtf(sum) / static_cast<float>(count);
+        return sqrtf(sum / static_cast<float>(count));
     };
 
     const float cost1 = costOf(params1);
@@ -519,21 +519,19 @@ bool fitMagnetometerSphere(const float *samples, uint32_t count, float offset[3]
     if (!(state.radius > kMagFitMinRadius && state.radius < kMagFitMaxRadius))
         state.radius = 0.5f * (kMagFitMinRadius + kMagFitMaxRadius);
 
-    bool converged = false;
+    bool fitted = false;
     for (int iteration = 0; iteration < kMagFitMaxIterations; ++iteration)
     {
         if (!lmSphereIteration(samples, count, state))
             break;
+        fitted = true;
 
         if (iteration > kMagFitMinIterations &&
             (state.cost < kMagFitCostThreshold || state.damping < kMagFitStepThreshold))
-        {
-            converged = true;
             break;
-        }
     }
 
-    if (!converged && state.cost >= kMagFitCostThreshold)
+    if (!fitted)
         return false;
 
     if (!(state.radius > kMagFitMinRadius && state.radius < kMagFitMaxRadius))
@@ -564,21 +562,19 @@ bool fitMagnetometerEllipsoid(const float *samples, uint32_t count, float offset
     state.cost = 1e30f;
     state.damping = 1.0f;
 
-    bool converged = false;
+    bool fitted = false;
     for (int iteration = 0; iteration < kMagFitMaxIterations; ++iteration)
     {
         if (!lmEllipsoidIteration(samples, count, state))
             break;
+        fitted = true;
 
         if (iteration > kMagFitMinIterations &&
             (state.cost < kMagFitCostThreshold || state.damping < kMagFitStepThreshold))
-        {
-            converged = true;
             break;
-        }
     }
 
-    if (!converged && state.cost >= kMagFitCostThreshold)
+    if (!fitted)
         return false;
 
     if (!(state.radius > kMagFitMinRadius && state.radius < kMagFitMaxRadius))
